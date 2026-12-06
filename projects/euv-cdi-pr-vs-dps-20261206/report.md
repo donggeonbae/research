@@ -17,31 +17,39 @@
    - At Φ = 300, DPS at $t=149$ from HIO alone resolves all 19 signal elements, including the 1.00 px horizontal bars that HIO and HIO+ER miss.
    - The pixel correction cannot be skipped. DPS started from uncorrected HIO+ER stays at 11–13 dB at every dose and never repairs the start.
    - At Φ = 10⁴, HIO+ER is still best (33.9 dB, SSIM 0.84 vs ≤ 32.2 dB, ≤ 0.77).
-   - Four more specimens follow the same regimes (Section 5.2, Figures 15–16): DPS from HIO wins on a lithography clip and on text; it rescues a Siemens star at Φ = 1000 (15.3 → 20.5 dB); a Manhattan circuit clip fails for every method, and DPS hallucinates texture on it at Φ = 300.
+   - Four more specimens follow the same regimes (Section 5.2, Figures 15–16): DPS from HIO wins on a lithography clip and on text; it rescues a Siemens star at Φ = 1000 (15.3 → 20.5 dB); a Manhattan circuit clip fails for every method on the box support, and DPS hallucinates texture on it at Φ = 300. These comparisons use the box-support classical baseline; finding 7 revisits them.
 1. **DPS improves image quality, not resolution.**
    - At Φ = 100–1000 with HDR, DPS at $t=499$ reaches SSIM 0.92–0.98; the classical estimates reach 0.28–0.57 (Figure 8).
-   - The finest resolved bar is the same as, or coarser than, the best classical result (Figure 17).
+   - The finest resolved bar is the same as, or coarser than, the best classical result (Figure 21).
    - The gain is a clean background and solid bars: false structure in empty regions drops from 0.016–0.026 to 0.001–0.002.
+   - This gain is measured against HIO+ER on the box support. With a shrink-wrap support, classical HIO+ER also reaches SSIM 0.95–0.99 on USAF and the gap closes (finding 7).
 2. **Against the best classical estimate, a "DPS only" regime almost does not exist.**
    - At $t=149$, 1 of 256 element–condition cells is DPS only; at $t=499$, 3 are (Figures 1 and 6).
    - Against HIO+ER alone there are 16 DPS-only cells (Figure 7), mostly at background 10 and Φ = 100, where HIO fails (13.5 dB).
    - Poisson-TV, the DPS starting point, already recovers those elements.
 3. **"PR only" appears when the prior has too much freedom or the data are rich.**
-   - At $t=499$ from the Poisson-TV estimate, DPS erases the finest element that classical PR still resolves (1.00 px at Φ = 300 and 1000; 1.59 px at Φ = 100). From the HIO-only estimate it keeps the 1.00 px bars at Φ = 1000 in 2 of 3 seeds but still erases 1.59 and 1.26 px elements at Φ = 100. It also draws inverted bars on no-signal elements at Φ = 100 (Figures 9, 18, 20).
+   - At $t=499$ from the Poisson-TV estimate, DPS erases the finest element that classical PR still resolves (1.00 px at Φ = 300 and 1000; 1.59 px at Φ = 100). From the HIO-only estimate it keeps the 1.00 px bars at Φ = 1000 in 2 of 3 seeds but still erases 1.59 and 1.26 px elements at Φ = 100. It also draws inverted bars on no-signal elements at Φ = 100 (Figures 9, 22, 24).
    - At Φ = 10⁴, DPS image quality falls below HIO+ER (SSIM 0.76 vs 0.84; PSNR 32.1 vs 33.9 dB). Starting DPS from HIO instead of Poisson-TV does not change this.
 4. **"Neither" has two causes: too few photons, or a saturated central speckle.**
    - At Φ ≤ 30 no method recovers more than a few of the largest bars.
-   - A single 10³-photon exposure loses only 38 saturated centre pixels, yet every method fails. The HDR acquisition at the same dose has none and every method succeeds (Section 8, Figures 21–22).
+   - A single 10³-photon exposure loses only 38 saturated centre pixels, yet every method fails. The HDR acquisition at the same dose has none and every method succeeds (Section 8, Figures 25–26).
 5. **Hallucination is controlled by prior freedom.**
    - DPS at $t=149$ from the classical estimate never exceeds the 0.3 contrast threshold on no-signal elements, and stays at or below HIO+ER above Φ = 100.
    - At $t=499$ it exceeds the threshold at Φ = 10 and Φ = 100.
-   - DPS from pure noise does not recover the chart at all (SSIM 0.38–0.51, PSNR ≈ 10 dB) (Figure 20).
+   - DPS from pure noise does not recover the chart at all (SSIM 0.38–0.51, PSNR ≈ 10 dB) (Figure 24).
 6. **Limiting factors, ranked by damage** (Section 9, Table 3):
    - Ignoring detector pixel integration (HIO fails even at Φ = 1000).
    - Too few HIO restarts (4 instead of 32: −14 dB).
    - Using the wrong forward model inside DPS (point model: −4 dB at Φ = 1000).
    - A loose support (−0.3 to −0.9 dB).
    - Extra ER iterations do nothing.
+7. **Against the strongest classical baseline, the DPS gain narrows to edges on line and glyph patterns, and to seed consensus** (Section 5.3, Figures 17, 18, 19 and 20, Table 2d).
+   - The strongest baseline is shrink-wrap HIO+ER with up to 128 restarts, plus TV denoising with a reference-chosen weight.
+   - Against it, single DPS seeds still win on text at Φ = 1000 (+2.0 to +2.4 dB, at the glyph edges).
+   - The pixel median of three DPS seeds wins on litho at Φ = 300–1000 (+3.4 to +6.9 dB). Each seed draws crisp features but garbles a different region, and the median repairs them.
+   - The seed spread flags the remaining errors without a reference: the 5 % most-disputed pixels hold 52–95 % of the error.
+   - DPS is worse on a random circuit layout (−1.9 dB at Φ = 300). On USAF it is not better.
+   - On a pinhole specimen, no dot down to 0.75 px (22 nm) is seen by DPS alone. Classical HIO+ER (+ TV) separates the dots as well or better; DPS also draws extra dots at Φ = 1000.
 
 ## 1. The experiment: a lensless EUV microscope and its measurement
 
@@ -228,25 +236,100 @@ The four specimens fall into the same regimes as the USAF elements.
 - **DPS only (Siemens star, Φ = 1000).** HIO and HIO+ER return a star with distorted, broken spokes. DPS at $t=499$ returns a clean star (+5 dB). At Φ = 300 the centre stays broken, so this is the dose edge of the "DPS only" regime.
 - **Neither (circuit).** HIO stagnates and loses whole wires. DPS cannot add what the start lacks. At Φ = 300, $t=499$ also draws curved, texture-like strands that are not in the object: a hallucination of the ImageNet prior on a pattern it has never seen.
 
+### 5.3 Against a stronger classical baseline: what DPS really adds
+
+Sections 5–5.2 compare DPS with HIO+ER on a fixed 240 px box support. The standard classical remedy for a loose support is shrink-wrap (Marchesini et al., Phys. Rev. B 2003). It tightens the support every 50 iterations to where the blurred estimate exceeds 20 % of its maximum. Here it runs with 32 restarts, or 4 × 32 restarts, and the restart is chosen by Poisson deviance without the reference. This baseline changes the picture.
+
+![Dose sweep with two classical supports](assets/fig_specimen_sweep.png)
+
+**Figure 17.** Dose sweep on four specimens with two classical baselines: HIO+ER on the box support, and HIO+ER with shrink-wrap (128 restarts where run, otherwise 32). DPS is shown from both starts. Scores are registered over all shifts and both twins (seed 0). Source: `euv-cdi-usaf/make_specimen_sweep.py`, `euv-cdi-usaf/run_specimens.py` (`--shrinkwrap`, `--sw128`), shrink-wrap in `euv-cdi-usaf/recon.py` (`hio_er(shrinkwrap=True)`). Artifact: `euv-cdi-usaf/figures/fig_specimen_sweep.png`; scores in `euv-cdi-usaf/results/specimen_sweep.json`.
+
+- **On USAF, shrink-wrap closes the image-quality gap.**
+  - Shrink-wrap HIO+ER reaches SSIM 0.95–0.99 over Φ = 100–10⁴: 28.3 dB at Φ = 300 and 32.1 dB at Φ = 1000. DPS is within 0.5 dB of these values.
+  - The "SSIM 0.98 vs 0.57" contrast of Sections 5 and 5.1 therefore holds only against the box-support baseline.
+- **The circuit failure in Section 5.2 was twin stagnation, not a dose limit.** With shrink-wrap and 128 restarts, classical PR recovers the circuit clip (24.5 dB / 0.96 at Φ = 300).
+
+The fairest test gives the classical side every advantage. It takes the best classical run (box or shrink-wrap, chosen by PSNR against the reference) and adds TV denoising, with the PSNR-optimal weight also chosen against the reference. The DPS rule was fixed before scoring: $t=499$ from the shrink-wrap start. Three DPS seeds were run per condition.
+
+![DPS seeds and 3-seed median vs the classical bound](assets/fig_seed_median.png)
+
+**Figure 18.** PSNR of DPS minus the classical upper bound (best classical run + PSNR-optimal TV), for 13 conditions. Green: single DPS seeds. Blue: pixelwise median of the three seeds. "(box)" marks the litho Φ = 300 run started from box HIO, the configuration in which the gain was first seen. Source: `euv-cdi-usaf/make_edge_seeds.py`, `euv-cdi-usaf/run_edge_seeds.py`. Artifact: `euv-cdi-usaf/figures/fig_seed_median.png`; scores in `euv-cdi-usaf/results/edge_seeds.json`.
+
+**Table 2d.** PSNR difference from the classical upper bound (dB). The last column is the share of the median's squared error that falls in the 5 % of pixels where the three seeds disagree most.
+
+| Specimen | Φ | Single seeds | 3-seed median | Error in top-5 % spread pixels |
+|---|---|---|---|---|
+| litho | 300 | +0.0 to +1.5 | **+6.9** | 89 % |
+| litho | 1000 | +1.2 to +1.7 | **+3.4** | 54 % |
+| litho | 3000 | +0.6 to +1.3 | +1.4 | 52 % |
+| text | 300 | −0.9 to −0.1 | −0.2 | 89 % |
+| text | 1000 | +2.0 to +2.4 | **+2.3** | 87 % |
+| text | 3000 | −1.3 to −0.4 | −0.5 | 79 % |
+| circuit | 300 | −3.0 to −2.5 | −1.9 | 84 % |
+| circuit | 1000 | −0.6 to −0.5 | +0.2 | 78 % |
+| circuit | 3000 | −1.6 to +0.3 | +0.1 | 65 % |
+| USAF | 300 | −2.7 to −1.1 | −0.7 | 90 % |
+| USAF | 1000 | −4.6 to −0.5 | +0.3 | 95 % |
+| USAF | 3000 | −1.4 to −0.2 | +0.3 | 75 % |
+
+- **A clear DPS gain remains only on litho (Φ = 300–1000) and text (Φ = 1000).**
+  - On text at Φ = 1000 every seed gains 2.0–2.4 dB. The gain is at the glyph edges: squared error on edge pixels drops from 38 to 24–26, and interior error drops from 3.7 to 0.
+  - On litho at Φ = 300, a single seed gains at most 1.5 dB. The +2 dB first seen at seed 0 did not repeat at seeds 1 and 2.
+  - The 3-seed median gains 6.9 dB on litho at Φ = 300.
+- **DPS is worse on the random circuit layout and not better on USAF.**
+  - On circuit at Φ = 300, every seed is 2.5–3.0 dB below the classical bound.
+  - On USAF, single seeds are up to 4.6 dB worse; the median only matches the classical bound.
+
+![litho seeds, median and seed spread](assets/fig_litho_seed_median.png)
+
+**Figure 19.** Why the median works, on litho at Φ = 300 (DPS $t=499$ from the shrink-wrap start). Each seed draws every grating and hole array as crisp binary features. Each seed also garbles a different region: the hole arrays and the L corner in seed 0, the isolated lines in seed 1, the 1.5 px grating in seed 2. The pixel median keeps what at least two seeds agree on. The seed spread (right) lights up exactly where some seed is wrong. Source: `euv-cdi-usaf/make_edge_seeds.py` (`litho_figure`). Artifact: `euv-cdi-usaf/figures/fig_litho_seed_median.png`.
+
+- **DPS commits; classical PR hedges.**
+  - Split by pattern region (litho, Φ = 300, box start), classical+TV leaves a squared error of 10–20 in every region.
+  - Each DPS seed is near-perfect in most regions (about 0.5) and badly wrong in one or two (35–42). Which regions fail changes from seed to seed.
+- **The seed spread is a reference-free reliability map.** In every condition, the 5 % of pixels where the seeds disagree most hold 52–95 % of the median's squared error.
+- **The median is a safe default.**
+  - It is better than the best single seed in 10 of 13 conditions and within 0.2 dB in the other three.
+  - It never falls to the worst seed. On USAF at Φ = 1000 a single seed reaches −4.6 dB, while the median reaches +0.3 dB.
+
+A fifth specimen tests the opposite claim: that DPS recovers detail classical PR cannot. It has seven pinholes per size from 3 px down to 0.75 px (22 nm), on a dark field, plus 1 px pairs.
+
+![Tiny dots, judged by rank](assets/fig_dots_fair.png)
+
+**Figure 20.** The 1 px and 0.75 px pinhole rows at Φ = 1000 and 3000, all panels displayed at 0–0.3. The dots sit on pixel corners, so their true peaks are only 0.25 and 0.14. The label counts the empty-field local maxima at least as bright as the weakest true dot; 0 means every dot is separable from every background speckle. This rank test is unchanged by any brightness threshold or display stretch. DPS values are for seeds 0/1/2. Source: `euv-cdi-usaf/make_dots_fair.py`, `euv-cdi-usaf/specimens.py` (`dots`), `euv-cdi-usaf/run_dots_seeds.py`. Artifact: `euv-cdi-usaf/figures/fig_dots_fair.png`; numbers in `euv-cdi-usaf/results/dots_fair.json`.
+
+- **No dot is seen by DPS alone.**
+  - At Φ = 3000, box HIO+ER already separates all 0.75 px dots from the background, and so does every other method.
+  - At Φ = 1000, HIO+ER + TV leaves 2 background speckles brighter than the weakest 0.75 px dot. DPS $t=149$ leaves 17–3412, depending on the seed, because it draws extra dots as bright as the real ones.
+- **DPS brightens small features.** It renders 0.75 px dots at a peak of 0.35–0.61, against a true value of 0.14. A fixed brightness threshold (0.3, as first tried) therefore favours DPS and suggests a "DPS only" regime that the rank test does not support.
+
+**What DPS adds, against the strongest classical baseline.**
+- It does add:
+  - crisp, correctly placed edges on line and glyph patterns at moderate dose (litho Φ = 300–1000, text Φ = 1000);
+  - with three or more seeds, a median that repairs each seed's region-level mistakes and a spread map that flags the remaining errors.
+- It does not add:
+  - finer detail than the data support;
+  - gains on random layouts (circuit) or on the USAF chart once the classical support is shrink-wrapped.
+
 ## 6. Where DPS loses: the finest resolvable detail and rich data
 
 ![Finest resolved bar vs fluence](assets/fig_resolution_vs_fluence.png)
 
-**Figure 17.** Finest bar width resolved in both orientations, with every coarser element also resolved (median seed). Poisson-TV and DPS $t=149$ reach the NA limit (1.00 px) from Φ = 300, HIO+ER from Φ = 1000. DPS $t=499$ lags: 2.00 px at Φ = 100, 1.26 px up to Φ = 1000. Source: `euv-cdi-usaf/make_figures.py` (`fig_resolution`). Artifact: `euv-cdi-usaf/figures/fig_resolution_vs_fluence.png`.
+**Figure 21.** Finest bar width resolved in both orientations, with every coarser element also resolved (median seed). Poisson-TV and DPS $t=149$ reach the NA limit (1.00 px) from Φ = 300, HIO+ER from Φ = 1000. DPS $t=499$ lags: 2.00 px at Φ = 100, 1.26 px up to Φ = 1000. Source: `euv-cdi-usaf/make_figures.py` (`fig_resolution`). Artifact: `euv-cdi-usaf/figures/fig_resolution_vs_fluence.png`.
 
 ![Zoom at Φ = 1000](assets/fig_zoom_1000.png)
 
-**Figure 18.** Finest column at Φ = 1000. Classical PR and DPS $t=149$ show the 1.00 px horizontal bars. In this seed, DPS $t=499$ erases them from either start, leaving a faint smudge. Over three seeds the element is seed-dependent at $t=499$: it survives in 1 of 3 seeds from Poisson-TV (the "PR only" cell at 1.00 px in Figure 1), 2 of 3 from HIO+ER and 2 of 3 from HIO alone. Source: `euv-cdi-usaf/make_figures.py` (`zoom`). Artifact: `euv-cdi-usaf/figures/fig_zoom_1000.png`.
+**Figure 22.** Finest column at Φ = 1000. Classical PR and DPS $t=149$ show the 1.00 px horizontal bars. In this seed, DPS $t=499$ erases them from either start, leaving a faint smudge. Over three seeds the element is seed-dependent at $t=499$: it survives in 1 of 3 seeds from Poisson-TV (the "PR only" cell at 1.00 px in Figure 1), 2 of 3 from HIO+ER and 2 of 3 from HIO alone. Source: `euv-cdi-usaf/make_figures.py` (`zoom`). Artifact: `euv-cdi-usaf/figures/fig_zoom_1000.png`.
 
 ![Zoom at Φ = 10⁴](assets/fig_zoom_10000.png)
 
-**Figure 19.** Finest column at Φ = 10⁴. Every method resolves every element, so all cells in Figure 1 are "both". Image quality is best for HIO+ER (SSIM 0.84). DPS from the HIO estimate reaches 0.76: with rich data, the prior's bias costs more than its denoising earns. Its held-out deviance is lower than HIO's (2.03 vs 2.64 per pixel), so the loss is not a data-fit failure. Source: `euv-cdi-usaf/make_figures.py` (`zoom`). Artifact: `euv-cdi-usaf/figures/fig_zoom_10000.png`.
+**Figure 23.** Finest column at Φ = 10⁴. Every method resolves every element, so all cells in Figure 1 are "both". Image quality is best for HIO+ER (SSIM 0.84). DPS from the HIO estimate reaches 0.76: with rich data, the prior's bias costs more than its denoising earns. Its held-out deviance is lower than HIO's (2.03 vs 2.64 per pixel), so the loss is not a data-fit failure. Source: `euv-cdi-usaf/make_figures.py` (`zoom`). Artifact: `euv-cdi-usaf/figures/fig_zoom_10000.png`.
 
 ## 7. Hallucination vs prior freedom
 
 ![Hallucination](assets/fig_hallucination.png)
 
-**Figure 20.** Largest contrast error on elements that carry no bar signal (worst seed per condition). Dotted line = 0.3 threshold. Grey = ranges where every method fails, so the curve measures noise rather than hallucination. In the working range Φ = 100–10⁴, DPS $t=149$ stays at or below HIO+ER (≤ 0.17). DPS $t=499$ crosses the threshold at Φ = 100 (0.32; 0.37 from HIO), where it draws inverted bars on the 1.00 px vertical element. DPS from noise never reconstructs the chart, so its low score here means nothing. Source: `euv-cdi-usaf/make_figures.py` (`fig_hallucination`). Artifact: `euv-cdi-usaf/figures/fig_hallucination.png`.
+**Figure 24.** Largest contrast error on elements that carry no bar signal (worst seed per condition). Dotted line = 0.3 threshold. Grey = ranges where every method fails, so the curve measures noise rather than hallucination. In the working range Φ = 100–10⁴, DPS $t=149$ stays at or below HIO+ER (≤ 0.17). DPS $t=499$ crosses the threshold at Φ = 100 (0.32; 0.37 from HIO), where it draws inverted bars on the 1.00 px vertical element. DPS from noise never reconstructs the chart, so its low score here means nothing. Source: `euv-cdi-usaf/make_figures.py` (`fig_hallucination`). Artifact: `euv-cdi-usaf/figures/fig_hallucination.png`.
 
 A well-started DPS at $t=149$ does not hallucinate on this chart. The same start at $t=499$ does, and only at the lowest dose where the chart is still recoverable. Hallucination risk therefore grows with prior freedom and with lower dose, and it sits exactly where the noise benefit is largest.
 
@@ -254,11 +337,11 @@ A well-started DPS at $t=149$ does not hallucinate on this chart. The same start
 
 ![Single-exposure pattern at Φ = 10⁵](assets/fig_measurement_single1e5.png)
 
-**Figure 21.** Single exposure at Φ = 10⁵: 5088 binned pixels exceed the full well (blue) and are invalid. Source: `euv-cdi-usaf/make_figures.py` (`fig_measurement`). Artifact: `euv-cdi-usaf/figures/fig_measurement_single1e5.png`.
+**Figure 25.** Single exposure at Φ = 10⁵: 5088 binned pixels exceed the full well (blue) and are invalid. Source: `euv-cdi-usaf/make_figures.py` (`fig_measurement`). Artifact: `euv-cdi-usaf/figures/fig_measurement_single1e5.png`.
 
 ![Reconstructions from the saturated single exposure](assets/fig_gallery_single1e5.png)
 
-**Figure 22.** Every method fails on the saturated single exposure (PSNR 6–7 dB). Source: `euv-cdi-usaf/make_figures.py` (`gallery`). Artifact: `euv-cdi-usaf/figures/fig_gallery_single1e5.png`.
+**Figure 26.** Every method fails on the saturated single exposure (PSNR 6–7 dB). Source: `euv-cdi-usaf/make_figures.py` (`gallery`). Artifact: `euv-cdi-usaf/figures/fig_gallery_single1e5.png`.
 
 - **Saturation.** Losing a handful of central pixels is enough to break every method:
 
@@ -298,14 +381,17 @@ Note on Gaussian guidance: this variant uses a Gaussian magnitude residual in bo
   - A physically complete EUV CDI measurement: Fraunhofer geometry, NA, oversampling, photon budget, detector noise, saturation and HDR.
   - Two measurement-side results: pixel integration must be modelled or corrected (Figure 5), and central-speckle saturation must be avoided (Section 8).
 - **Signal Processing (Track B proposal: USAF phase retrieval, HIO+ER → DPS).**
-  - The regime maps (Figures 1, 6, 7) and the hallucination axis (Figure 20) replace the planned Gaussian benchmark with a physically grounded one.
+  - The regime maps (Figures 1, 6, 7) and the hallucination axis (Figure 24) replace the planned Gaussian benchmark with a physically grounded one.
   - DPS earns its place in denoising at moderate dose. It can replace ER directly after HIO (Section 5.1, Figures 12–14).
+  - Against a shrink-wrap baseline, its lasting gains are edges on line and glyph patterns and a 3-seed median with a reliability map (Section 5.3).
   - Classical PR keeps the finest detail and wins at high dose.
   - Neither fixes missing data.
 
 ## 11. Limitations
 
 - One evaluation chart, three DPS seeds, and one noise realisation per condition.
+- The main maps (Sections 4–5.2) use the box-support classical baseline. Shrink-wrap removes most of the USAF image-quality gap (Section 5.3). The Siemens-star "DPS only" result was not rerun with shrink-wrap.
+- The classical upper bound in Section 5.3 chooses its run and TV weight against the reference, which favours the classical side. The DPS median was compared with a single classical run, not with a median of classical runs. Seed medians use three seeds.
 - Hyper-parameters were tuned at Φ ≤ 1000 on two tuning charts. The Φ = 10⁴ comparison uses the same settings; the Gaussian-guidance ablation shows those settings are not optimal.
 - The prior is a generic ImageNet model, not one trained on lithography patterns. A domain prior could change the PR-only cells.
 - The contrast metric was changed from Michelson to reference-normalised modulation after the first analysis (Section 3). The pass and hallucination thresholds were kept.
@@ -319,4 +405,4 @@ CUDA_VISIBLE_DEVICES=0 python run_matrix.py --shard 0 --shards 3 --out results/m
 python make_figures.py                              # figures/ + numbers.json
 ```
 
-Code: `euv-cdi-usaf/` (`usaf.py` chart, `sim.py` measurement, `recon.py` reconstruction, `run_matrix.py` matrix, `regime.py` and `make_figures.py` analysis; design notes in `DESIGN.md`; optics in `optics.py`, `OPTICS.md`, `blender_optics.py`, `make_optics_figure.py`; specimens in `specimens.py`, `run_specimens.py`, `make_specimen_figures.py`). 244 matrix runs plus 32 specimen runs. Runtime per run: HIO+ER about 20 s, DPS 50–100 s on one A6000.
+Code: `euv-cdi-usaf/` (`usaf.py` chart, `sim.py` measurement, `recon.py` reconstruction, `run_matrix.py` matrix, `regime.py` and `make_figures.py` analysis; design notes in `DESIGN.md`; optics in `optics.py`, `OPTICS.md`, `blender_optics.py`, `make_optics_figure.py`; specimens in `specimens.py`, `run_specimens.py`, `make_specimen_figures.py`; shrink-wrap and seed checks in `make_specimen_sweep.py`, `run_edge_seeds.py`, `make_edge_seeds.py`, `make_dots_fair.py`). 244 matrix runs plus specimen, shrink-wrap and seed runs (Section 5.3). Runtime per run: HIO+ER about 20 s, DPS 50–100 s on one A6000.
